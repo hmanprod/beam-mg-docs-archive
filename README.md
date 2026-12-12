@@ -26,6 +26,7 @@ squelette du projet Unity. Le projet Unity n'est pas encore initialisé.
 | Moteur | Unity 6 LTS + URP |
 | Physique | Solveur soft-body custom (XPBD) en C# + Burst |
 | Maps | OSM + DEM en base, partenariats avec les auteurs de mods malgaches |
+| Véhicules | Modèles originaux ou licences explicites ; mods BeamNG bien notés = référence, pas d'import direct |
 
 ## Stack prévue
 

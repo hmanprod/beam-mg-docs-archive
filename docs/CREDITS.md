@@ -25,6 +25,21 @@ sur la carte).
 |---|---|---|---|---|
 | _aucun pour l'instant_ | | | | `docs/legal/` |
 
+## Véhicules
+
+| Véhicule | Auteur | Licence | Sources | Accord |
+|---|---|---|---|---|
+| _aucun pour l'instant_ | | | | `docs/legal/` |
+
+Aucun asset de véhicule BeamNG/Assetto Corsa n'est intégré sans licence explicite
+et provenance vérifiée (voir `docs/adr/0003-vehicules-sourcing.md`).
+
+## Références visuelles (non intégrées)
+
+| Mod / véhicule | Auteur | Usage | Lien |
+|---|---|---|---|
+| _aucune pour l'instant_ | | | |
+
 ## Outils et bibliothèques
 
 | Outil | Licence |

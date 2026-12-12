@@ -136,6 +136,9 @@ Ces règles ne sont pas négociables, même pour un prototype.
 ### Interdit
 - **Extraire ou convertir des assets d'un autre jeu** : KN5 d'Assetto Corsa,
   `.scs` d'ETS2, zips BeamNG, GTA, Forza, etc. Même « juste pour tester ».
+- **Importer un modèle de voiture BeamNG/AC** (mesh, textures, configuration
+  nodes/beams) même s'il est gratuit, bien noté ou « open » : un téléchargement
+  n'est pas une licence.
 - Utiliser des textures, modèles ou sons trouvés sur Google/Pinterest sans licence
   explicite.
 - Utiliser Google Maps/Bing/Mapbox comme source de terrain ou de texture sans
@@ -153,6 +156,27 @@ Ces règles ne sont pas négociables, même pour un prototype.
 - **Mods partenaires** : accord écrit précisant le droit d'utiliser, modifier,
   décliner sur mobile, la durée, le crédit et l'éventuel partage de revenus.
   Archiver dans `docs/legal/`.
+- **Modèles de voitures** : originaux, ou sous **licence explicite** d'un moddeur
+  (sources Blender/FBX + accord écrit). Les mods BeamNG bien notés servent de
+  **référence visuelle**, jamais de source d'assets.
+
+### Sourcing des véhicules
+
+Ordre de priorité :
+
+1. Modèle original (in-house ou commandé).
+2. Licence explicite d'un moddeur, avec sources et audit de provenance.
+3. Mod bien noté utilisé comme **référence** (proportions, intérieur), sans copie
+   de géométrie ni de textures.
+
+Règles :
+
+- Une note élevée ou un téléchargement gratuit **ne vaut pas licence**.
+- Vérifier que le mod n'est pas déjà une conversion d'un autre jeu (Forza, AC,
+  GTA) ou qu'il n'embarque pas de logos/marques non licenciés.
+- Exiger une garantie écrite que l'auteur détient les droits.
+- Pas de marque réelle sans licence : utiliser des badges fictifs, comme BeamNG.
+- Toute référence utilisée est consignée dans `docs/CREDITS.md`.
 
 En cas de doute : **demander avant d'intégrer**. Un asset douteux bloque la sortie.
 

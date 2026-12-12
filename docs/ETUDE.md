@@ -11,6 +11,7 @@
 | Moteur | **Unity 6 LTS + URP**, desktop d'abord, mobile ensuite |
 | Web | Cible tertiaire : démo jouable, pas de parité (ADR 0002) |
 | Maps | **OSM + DEM en base**, partenariat avec les auteurs de mods malgaches pour 1–2 maps « hero » |
+| Véhicules | Originaux ou licences explicites ; mods BeamNG bien notés = référence, pas d'import direct |
 | Physique | Solveur soft-body custom (XPBD), moteur de jeu utilisé comme hôte |
 
 Le résumé opérationnel pour les agents se trouve dans `AGENTS.md`. Ce document
@@ -516,24 +517,155 @@ possible et évite toute dépendance.
 
 ---
 
-# 4. Décisions restant à documenter (ADR)
+# 4. Modèles de véhicules
 
-1. `0001-moteur-unity-6.md` — acté.
-2. `0002-web-cible-tertiaire.md` — acté.
-3. `0003-solveur-xpbd.md` — paramètres, fallback, critères go/no-go.
-4. `0004-format-vehicule.md` — schéma JSON, unités, versionnage.
-5. `0005-pipeline-map-osm.md` — outils, tuiles, licences.
-6. `0006-modding.md` — packs, validation, distribution.
-7. `0007-mobile.md` — LOD physique, contrôles, budgets (plus tard).
+## 4.1 Principe
+
+La qualité visuelle visée s'inspire des **modèles communautaires BeamNG les mieux
+notés**. Mais on ne les importe pas : on applique une hiérarchie de sourcing qui
+protège le projet.
+
+1. **Modèle original** (in-house ou commandé) — préféré.
+2. **Licence explicite d'un moddeur** (sources + accord écrit) — meilleur rapport
+   qualité/effort si l'auteur accepte.
+3. **Référence visuelle** d'un mod bien noté — autorisé pour les proportions et
+   les détails, sans copie de géométrie ni de textures.
+
+L'import direct d'un mod reste **interdit par défaut** (voir 4.6).
+
+## 4.2 Ce que signifie « bien noté »
+
+Critères de shortlist :
+
+- note ≥ 4/5 et volume de téléchargements significatif ;
+- auteur identifiable, joignable et actif ;
+- licence lisible sur la fiche du mod ;
+- provenance propre : pas de conversion Forza/AC/GTA, pas de logos non licenciés ;
+- sources Blender/FBX disponibles ou acceptées sur demande ;
+- budget technique compatible (triangles, matériaux, textures) ;
+- pas de dépendance à des scripts ou assets d'autres jeux.
+
+**Une bonne note ne vaut pas licence.** La documentation officielle BeamNG
+rappelle que l'auteur doit choisir une licence, et que tout asset non créé from
+scratch doit respecter les termes d'origine, sinon il faut une autorisation
+explicite ou d'autres assets.
+
+## 4.3 Voie 1 — modèle original
+
+- Modélisation à partir de photos, plans et cotes publiques.
+- Marques fictives ou génériques (voir 4.7).
+- Avantage : propriété totale, optimisation libre, aucun risque de retrait.
+- Coût : le plus élevé en temps d'art.
+
+## 4.4 Voie 2 — licence d'un moddeur
+
+Checklist avant intégration :
+
+1. Contacter l'auteur et présenter le projet.
+2. Demander les **sources** (Blender/FBX), pas seulement le fichier compilé.
+3. Obtenir un accord écrit couvrant :
+   - usage commercial et modification ;
+   - déclinaison mobile et web ;
+   - redistribution dans le jeu ;
+   - crédit exact ;
+   - durée, territoire, résiliation ;
+   - **garantie de provenance** (l'auteur détient les droits).
+4. Auditer la provenance : historique de création, références, conversions
+   éventuelles, marques et logos.
+5. Rebadger si le véhicule reprend une marque réelle sans licence.
+6. Archiver dans `docs/legal/`, créditer dans `docs/CREDITS.md`.
+7. Reconstruire les nodes/beams et les LOD pour notre moteur : un mesh importé ne
+   suffit pas.
+
+## 4.5 Voie 3 — référence visuelle
+
+Autorisé :
+
+- observer captures, proportions, implantation intérieure, architecture de
+  suspension ;
+- comparer le rendu de notre modèle au mod ;
+- utiliser des photos réelles et des fiches techniques comme source principale.
+
+Interdit :
+
+- copier la géométrie (photogrammétrie, retopologie du mesh du mod) ;
+- réutiliser ses textures, matériaux ou sons ;
+- reprendre tel quel son fichier de nodes/beams.
+
+## 4.6 Import direct — non
+
+Un mod BeamNG contient un mesh (DAE/glTF), des textures et une configuration
+véhicule. Le fait qu'il soit gratuit ou populaire ne transfère aucun droit.
+
+Risques :
+
+- violation du droit d'auteur de l'auteur du mod ;
+- mod déjà converti depuis un autre jeu (chaîne de droits cassée) ;
+- marques et logos réels non licenciés ;
+- retrait DMCA, blocage de distribution, mauvaise réputation.
+
+Seule exception : licence explicite compatible (CC0, CC-BY, CC-BY-SA si le
+partage à l'identique est acceptable) **et** provenance vérifiée.
+
+## 4.7 Marques et véhicules réels
+
+- Les formes et les badges des voitures réelles peuvent être protégés
+  (marques, dessins et modèles). BeamNG utilise des marques fictives pour cette
+  raison.
+- Recommandation : **badges et noms fictifs**, inspirés de véhicules courants à
+  Madagascar (berline compacte, 4×4, taxi-brousse, utilitaire).
+- Aucun logo réel sans licence écrite.
+- Les plaques, publicités et enseignes des maps doivent aussi être génériques.
+
+## 4.8 Contraintes techniques d'un véhicule
+
+| Élément | Budget / règle |
+|---|---|
+| LOD0 | ≤ 100 k triangles |
+| LOD1 | ≤ 30 k |
+| LOD2 | ≤ 8 k + impostor |
+| Matériaux | 4–6, textures 2 k (4 k pour l'intérieur si justifié) |
+| Nodes / beams | ≤ 400 / ≤ 4 000 |
+| Pièces | caisse, vitres, portes, capot, pare-chocs, roues, phares, rétros, intérieur |
+| Dégâts | yield + rupture, pièces détachables |
+| Skinning | chaque vertex lié à 1–4 nodes |
+| Unités | mètres, kg, +Z avant, origine au centre de masse |
+| Format | FBX + JSON (nodes, beams, pièces, roues, moteur, audio) |
+
+Les nodes/beams sont **reconstruits** pour beam-mg : le format JBeam de BeamNG
+n'est pas repris.
+
+## 4.9 Décision
+
+- Politique de sourcing acceptée : ADR 0003.
+- v1 : **1 véhicule original ou sous licence**, avec les mods BeamNG bien notés
+  comme référence et benchmark de qualité.
+- Aucun asset de véhicule BeamNG/AC n'entre dans le dépôt sans licence explicite
+  archivée.
 
 ---
 
-# 5. Sources
+# 5. Décisions restant à documenter (ADR)
+
+1. `0001-moteur-unity-6.md` — acté.
+2. `0002-web-cible-tertiaire.md` — acté.
+3. `0003-vehicules-sourcing.md` — acté.
+4. `0004-solveur-xpbd.md` — paramètres, fallback, critères go/no-go.
+5. `0005-format-vehicule.md` — schéma JSON, unités, versionnage.
+6. `0006-pipeline-map-osm.md` — outils, tuiles, licences.
+7. `0007-modding.md` — packs, validation, distribution.
+8. `0008-mobile.md` — LOD physique, contrôles, budgets (plus tard).
+
+---
+
+# 6. Sources
 
 - Physique BeamNG (nodes, beams, déformation, rupture) :
   <https://www.beamng.com/game/about/physics/>
 - Documentation BeamNG : <https://documentation.beamng.com/>
 - Mods et maps BeamNG : <https://www.beamng.com/resources/>
+- Licence et protection des mods BeamNG :
+  <https://documentation.beamng.com/modding/programming/legal/>
 - Licence OpenStreetMap : <https://www.openstreetmap.org/copyright>
 - Données OSM Madagascar : <https://download.geofabrik.de/africa/madagascar.html>
 - Map Madagascar ETS2 (Nati Nanol) : <https://nati-nl.github.io/map-madagascar-site/>
