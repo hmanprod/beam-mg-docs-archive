@@ -15,6 +15,7 @@ squelette du projet Unity. Le projet Unity n'est pas encore initialisé.
 - [`docs/ETUDE.md`](docs/ETUDE.md) — concept BeamNG, faisabilité technique,
   stratégie d'import des maps.
 - [`docs/CREDITS.md`](docs/CREDITS.md) — attributions et licences.
+- [`docs/maps/test-map.md`](docs/maps/test-map.md) — spécification de la map de test.
 - [`docs/adr/`](docs/adr/) — décisions d'architecture.
 
 ## Décisions verrouillées

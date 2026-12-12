@@ -314,6 +314,7 @@ Hypothèse : 1 développeur à plein temps, assets achetés ou produits simpleme
 |---|---|---|
 | P0 Cadrage | 1–2 sem. | docs, git + LFS, spike solveur |
 | P1 Prototype physique | 2–3 mois | 1 caisse, crash, 60 fps |
+| P1.5 Map de test | 1 sem. | proving ground 700 × 700 m |
 | P2 Conduite | 1,5–2 mois | moteur/pneus/suspension/inputs |
 | P3 Pipeline carte | 2–3 mois | quartier Analakely/Anosy |
 | P4 Vertical slice | 1,5–2 mois | 1 voiture + 1 map + 1 scénario |
@@ -514,6 +515,26 @@ possible et évite toute dépendance.
 - Les maps partenaires apportent la caution et la précision de la communauté
   locale, sans dépendre entièrement d'elles.
 - Ne jamais importer un KN5/SCS sans accord écrit, même en prototype.
+
+## 3.9 Map de test — proving ground
+
+Pour P1/P2, ne pas attendre le pipeline OSM. Construire une **petite map fermée
+de 700 × 700 m** (~0,5 km²), plate et modulaire, dédiée aux tests :
+
+- ligne droite de 600 m (accélération, freinage, vitesse max) ;
+- boucle handling de ~1,2 km (virages, slalom, chicane) ;
+- crash lab (murs 0/30/45°, poteaux, rampes, chute, car-to-car) ;
+- bandes de surfaces (asphalte, gravier, terre, humide) pour calibrer les pneus ;
+- zone suspension (dos d'âne, nids-de-poule, pente 15 %) ;
+- yard à props destructibles, spawn et reset ;
+- HUD debug et portiques de chronométrage.
+
+Budget : ≤ 70 k triangles, ≤ 150 draw calls, 1 seule scène, aucun asset externe.
+Construction : 3–5 jours avec primitives et kit modulaire. La scène sert ensuite
+de **benchmark** (`Scenes/Bench_Physics`) et de réservoir de prefabs pour
+Analakely/Anosy.
+
+Spécification complète : [`docs/maps/test-map.md`](maps/test-map.md).
 
 ---
 
