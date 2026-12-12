@@ -8,7 +8,8 @@
 
 Le projet est un sandbox de conduite/crash inspiré de BeamNG, avec une physique
 soft-body custom, des maps ouvertes et une cible desktop puis mobile. La version
-web a été abandonnée, ce qui retire le principal avantage de Godot.
+web n'est pas une cible principale : elle est traitée comme une **démo
+tertiaire** (voir ADR 0002), ce qui retire le principal avantage de Godot.
 
 Les candidats étudiés : Godot 4, Unity 6, Unreal 5, stack web (Three.js + Rapier).
 Unreal est surdimensionné et rend le mobile difficile ; la stack web ne permet

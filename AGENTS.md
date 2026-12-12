@@ -13,7 +13,9 @@ réelles), pas la course chronométrée.
 
 - Vision retenue : **sandbox crash + freeroam à Madagascar** (voir `docs/ETUDE.md` §1).
 - Cible initiale : **desktop** (Windows x64 en priorité, macOS pour le dev).
-- Cible future : **mobile**, puis éventuellement console. Le web est **abandonné**.
+- Cible future : **mobile**, puis **web en démo** (cible tertiaire), console
+  éventuelle. La parité complète web est hors scope
+  (voir `docs/adr/0002-web-cible-tertiaire.md`).
 - Moteur : **Unity 6 LTS + URP** (décision verrouillée, voir §4).
 
 ## 2. Piliers du jeu
@@ -49,6 +51,7 @@ Toute demande qui élargit ce périmètre doit être discutée et documentée da
 | Données cartes | OpenStreetMap + DEM (voir `docs/ETUDE.md` §3) |
 | Audio | Unity Audio au départ, FMOD envisagé si besoin |
 | Tests | Unity Test Framework (EditMode + PlayMode) |
+| Web (démo) | Unity Web, WebGPU/WebGL2, Burst multithread, headers COOP/COEP |
 
 **Règle d'or** : les packages s'ajoutent un par un, avec justification. Pas de package
 « au cas où ».
@@ -93,6 +96,8 @@ Assets/_Project/Code/
 - C# : `PascalCase` (types, méthodes), `camelCase` (champs privés), `_camelCase`
   (champs sérialisés), constantes en `SCREAMING_SNAKE_CASE`.
 - Un fichier = un type public principal.
+- **Pas de `System.Threading` managé** : le code partagé desktop/mobile/web doit
+  rester compatible Web. Parallélisation uniquement via Burst/Jobs.
 - Commentaires en français, identifiants en anglais.
 - Commits : `feat:`, `fix:`, `perf:`, `docs:`, `test:`, `chore:`.
 
@@ -164,6 +169,12 @@ En cas de doute : **demander avant d'intégrer**. Un asset douteux bloque la sor
 - 30 fps minimum, simulation ≤ 3 ms, RAM ≤ 2 Go, ≤ 500 draw calls.
 - Physique LOD : soft-body complet pour le véhicule du joueur, rigide pour le trafic.
 
+### Web (démo, plus tard)
+- Navigateur desktop récent (WebGPU, fallback WebGL2), 30–60 fps.
+- Build initial ≤ 200 Mo, assets streamés, RAM ≤ 2 Go.
+- Headers `COOP`/`COEP`/`CORP` obligatoires pour le multithread (SharedArrayBuffer).
+- Pas de promesse mobile web.
+
 Toute régression > 10 % doit être justifiée dans la PR/commit.
 
 ## 10. Qualité et tests
@@ -206,7 +217,7 @@ Unity -batchmode -projectPath . -executeMethod BuildScript.BuildWindows -quit
 | P3 | Pipeline carte OSM → Blender → Unity | quartier Analakely/Anosy |
 | P4 | Vertical slice | 1 voiture + 1 map + 1 scénario |
 | P5 | Outils, modding, contenu | alpha |
-| P6 | Mobile (puis console éventuelle) | — |
+| P6 | Mobile, web démo (puis console éventuelle) | — |
 
 Détail, estimations et risques : `docs/ETUDE.md`.
 
@@ -215,4 +226,6 @@ Détail, estimations et risques : `docs/ETUDE.md`.
 - Physique BeamNG : <https://www.beamng.com/game/about/physics/>
 - Documentation BeamNG : <https://documentation.beamng.com/>
 - Licence OSM : <https://www.openstreetmap.org/copyright>
+- Unity Web : multithreading Burst <https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst>
+- Unity Web : WebGPU <https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/graphics>
 - Maps Madagascar communautaires : voir `docs/ETUDE.md` §3.4–3.5

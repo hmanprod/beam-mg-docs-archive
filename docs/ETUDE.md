@@ -9,7 +9,7 @@
 |---|---|
 | Vision | Sandbox crash + freeroam à Madagascar (vision B) |
 | Moteur | **Unity 6 LTS + URP**, desktop d'abord, mobile ensuite |
-| Web | Abandonné |
+| Web | Cible tertiaire : démo jouable, pas de parité (ADR 0002) |
 | Maps | **OSM + DEM en base**, partenariat avec les auteurs de mods malgaches pour 1–2 maps « hero » |
 | Physique | Solveur soft-body custom (XPBD), moteur de jeu utilisé comme hôte |
 
@@ -104,7 +104,7 @@ Pas de progression obligatoire, pas d'économie, pas de garage complexe en v1.
 - Sauvegarde locale de la progression/scénarios.
 
 Hors v1 : multijoueur, éditeur de véhicule, météo dynamique, cycle jour/nuit
-complet, trafic IA dense.
+complet, trafic IA dense, **version web complète** (seule une démo est visée).
 
 ---
 
@@ -112,7 +112,11 @@ complet, trafic IA dense.
 
 ## 2.1 Choix du moteur : Unity 6
 
-L'abandon du web retire le principal avantage de Godot. Comparatif orienté projet :
+L'ancien abandon du web a retiré le principal avantage de Godot, mais la
+situation a évolué : Unity 6.4+ supporte Burst/Jobs en multithread sur le Web et
+Unity 6.6+ propose WebGPU hors expérimental. Le web redevient donc possible, mais
+comme **cible tertiaire (démo)** et non comme parité (ADR 0002). Comparatif
+orienté projet :
 
 | Critère | Godot 4 | Unity 6 |
 |---|---|---|
@@ -312,7 +316,8 @@ Hypothèse : 1 développeur à plein temps, assets achetés ou produits simpleme
 | P2 Conduite | 1,5–2 mois | moteur/pneus/suspension/inputs |
 | P3 Pipeline carte | 2–3 mois | quartier Analakely/Anosy |
 | P4 Vertical slice | 1,5–2 mois | 1 voiture + 1 map + 1 scénario |
-| **Total slice** | **≈ 9–12 mois** | démo jouable |
+| P4.5 Démo web | 3–4 sem. | build navigateur de la slice |
+| **Total slice + démo web** | **≈ 10–13 mois** | démo desktop + web |
 | Alpha / early access | +9–12 mois | contenu, outils, polish |
 
 À 3–5 personnes, diviser par ~2 sur les phases parallélisables (art, map, audio).
@@ -328,7 +333,44 @@ Hypothèse : 1 développeur à plein temps, assets achetés ou produits simpleme
 | Problème légal (assets) | Moyenne | Haut | Règles §8, accords écrits |
 | Perf mobile | Moyenne | Moyen | Budgets, LOD physique, report mobile |
 | Équipe/budget | Haute | Haut | Phasage, early access, périmètre |
+| Web : headers, taille, GPU | Moyenne | Faible | Démo uniquement, hosting adapté, budget dédié |
 | Multijoueur tentant trop tôt | Moyenne | Moyen | Hors v1, décision en ADR |
+
+## 2.9 Cible web (démo)
+
+### Faisabilité vérifiée
+
+- **Unity 6.4+** : le Job System + Burst tourne officiellement en multithread sur
+  le Web (Burst ≥ 1.8.26), à condition d'activer **Enable Native C/C++
+  Multithreading** et de servir la page avec les headers `COOP`/`COEP`/`CORP`
+  (SharedArrayBuffer).
+- **Unity 6.6+** : **WebGPU** sort du statut expérimental ; fallback WebGL2.
+- Notre solveur étant en C# + Burst (sans `System.Threading` managé), il est
+  compatible avec ce modèle.
+
+### Contraintes
+
+| Contrainte | Conséquence |
+|---|---|
+| Headers COOP/COEP/CORP | GitHub Pages ne les configure pas → `coi-serviceworker` ou Cloudflare Pages/Netlify |
+| Taille du build | Unity Web est lourd : viser ≤ 200 Mo initiaux, streaming Addressables |
+| Mémoire | ≤ 2 Go, éviter les grosses textures et les scènes non streamées |
+| WebGPU | pas universel → fallback WebGL2, qualité réduite |
+| Mobile web | hors périmètre |
+| QA | plateforme supplémentaire à tester |
+
+### Périmètre de la démo
+
+- 1 véhicule, 1 quartier, freeroam court + 1 scénario.
+- Graphismes réduits (qualité Web), pas de trafic dense.
+- Objectif : vitrine jouable et test de la physique dans un navigateur.
+
+### Critères go/no-go (évalués en P4)
+
+- 30 fps minimum sur un laptop récent, navigateur desktop.
+- Build initial ≤ 200 Mo, chargement < 30 s en bonne connexion.
+- Le solveur reste stable et le ressenti acceptable.
+- Si échec : la démo web est abandonnée sans impacter desktop/mobile.
 
 ---
 
@@ -477,11 +519,12 @@ possible et évite toute dépendance.
 # 4. Décisions restant à documenter (ADR)
 
 1. `0001-moteur-unity-6.md` — acté.
-2. `0002-solveur-xpbd.md` — paramètres, fallback, critères go/no-go.
-3. `0003-format-vehicule.md` — schéma JSON, unités, versionnage.
-4. `0004-pipeline-map-osm.md` — outils, tuiles, licences.
-5. `0005-modding.md` — packs, validation, distribution.
-6. `0006-mobile.md` — LOD physique, contrôles, budgets (plus tard).
+2. `0002-web-cible-tertiaire.md` — acté.
+3. `0003-solveur-xpbd.md` — paramètres, fallback, critères go/no-go.
+4. `0004-format-vehicule.md` — schéma JSON, unités, versionnage.
+5. `0005-pipeline-map-osm.md` — outils, tuiles, licences.
+6. `0006-modding.md` — packs, validation, distribution.
+7. `0007-mobile.md` — LOD physique, contrôles, budgets (plus tard).
 
 ---
 
@@ -496,3 +539,9 @@ possible et évite toute dépendance.
 - Map Madagascar ETS2 (Nati Nanol) : <https://nati-nl.github.io/map-madagascar-site/>
 - Revy Miodina (Assetto Corsa) : <https://www.assettoworld.com/track/revy_miodina>
 - Communauté AC malgache : pages Facebook et Overtake.gg citées en §3.4.
+- Unity Web, multithreading Burst :
+  <https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst>
+- Unity Web, introduction au multithreading :
+  <https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/intro>
+- Unity Web, APIs graphiques :
+  <https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/graphics>

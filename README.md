@@ -22,7 +22,7 @@ squelette du projet Unity. Le projet Unity n'est pas encore initialisé.
 | Sujet | Choix |
 |---|---|
 | Vision | Sandbox crash + freeroam à Madagascar |
-| Plateformes | Desktop d'abord, mobile ensuite (web abandonné) |
+| Plateformes | Desktop d'abord, mobile ensuite, web en démo (tertiaire) |
 | Moteur | Unity 6 LTS + URP |
 | Physique | Solveur soft-body custom (XPBD) en C# + Burst |
 | Maps | OSM + DEM en base, partenariats avec les auteurs de mods malgaches |
@@ -30,7 +30,8 @@ squelette du projet Unity. Le projet Unity n'est pas encore initialisé.
 ## Stack prévue
 
 Unity 6 LTS · URP · Input System · Cinemachine · Splines · Addressables ·
-Burst/Collections/Mathematics · Blender · OpenStreetMap + DEM.
+Burst/Collections/Mathematics · Blender · OpenStreetMap + DEM ·
+WebGPU/WebGL2 (démo web).
 
 ## Démarrage
 
